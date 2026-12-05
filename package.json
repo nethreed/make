@@ -23,10 +23,12 @@
     "keywords": [
         "cli",
         "command",
+        "dev",
         "make",
         "scripts"
     ],
     "scripts": {
-        "usage": "node scripts.js usage"
+        "usage": "node scripts.js usage",
+        "echo": "node scripts.js echo"
     }
 }

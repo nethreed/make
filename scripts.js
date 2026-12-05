@@ -2,6 +2,11 @@ import { Ne3Make } from "./source/make.mjs"
 
 Ne3Make.commands({
     // add project-specific commands here (`usage` is built in automatically)
+    echo: {
+        run( ) {
+            Ne3Make.exec( "echo", ["test"] );
+        }
+    }
 })
 
 // Apache License 2.0
