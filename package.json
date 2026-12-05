@@ -1,0 +1,32 @@
+{
+    "name": "@nethreed/make",
+    "version": "0.0.0",
+    "license": "Apache-2.0",
+    "private": true,
+    "exports": "./source/make.mjs",
+    "type": "module",
+    "files": [
+        "NOTICE",
+        "licenses",
+        "source"
+    ],
+    "engines": {
+        "node": ">=22"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/nethreed/make.git"
+    },
+    "keywords": [
+        "cli",
+        "command",
+        "make",
+        "scripts"
+    ],
+    "scripts": {
+        "usage": "node scripts.js usage"
+    }
+}

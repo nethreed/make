@@ -1,5 +1,5 @@
-# `TEMPLATE`
-> Project Legend
+# `MAKE`
+> NodeJS CLI Make Command Scripts
 
 Project Overview
 
