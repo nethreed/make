@@ -1,8 +1,8 @@
 {
     "name": "@nethreed/make",
-    "version": "0.0.0",
+    "version": "0.1.0",
     "license": "Apache-2.0",
-    "private": true,
+    "description": "CLI Makefile Replacement Command Scripts",
     "exports": "./source/make.mjs",
     "type": "module",
     "files": [

@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process"
-import { argv, exit } from "node:process"
-import { styleText } from "node:util"
+import { argv, exit }   from "node:process"
+import { styleText }    from "node:util"
 
 const [, , target = "usage", ...extraArgs] = argv;
 
