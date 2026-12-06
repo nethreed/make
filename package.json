@@ -2,11 +2,14 @@
     "name": "@nethreed/make",
     "version": "0.1.0",
     "license": "Apache-2.0",
+    "author": "Oleg'Ease'Kharchuk",
     "description": "CLI Makefile Replacement Command Scripts",
-    "exports": "./source/make.mjs",
     "type": "module",
+    "exports": "./source/make.mjs",
     "files": [
+        "LICENSE",
         "NOTICE",
+        "README.md",
         "licenses",
         "source"
     ],
@@ -29,6 +32,6 @@
     ],
     "scripts": {
         "usage": "node scripts.js usage",
-        "echo": "node scripts.js echo"
+        "example": "node scripts.js example"
     }
 }

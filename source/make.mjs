@@ -32,15 +32,20 @@ const Text_Format_Map = Object.freeze({
     _: ne3_text_default,
 });
 
-export function ne3_text_format( formatString, ...textStrings ) {
+export function ne3_text_format( formatString = "", ...textStrings ) {
     let text = "";
+    const minCount = Math.min( formatString.length, textStrings.length );
 
-    for ( let i = Zero; i < textStrings.length; ++i ) {
+    for ( let i = Zero; i < minCount; ++i ) {
         const formatFunc = Text_Format_Map[formatString[i]] ?? ne3_text_default;
         text += formatFunc( String( textStrings[i] ));
     }
 
-    return text;
+    for ( let i = minCount; i < textStrings.length; ++i ) {
+        text += ne3_text_default( String( textStrings[i] ));
+    }
+
+    return text.trimEnd( );
 }
 
 export function ne3_console_format( formatString, ...textStrings ) {
@@ -55,7 +60,7 @@ export function ne3_exec( command, args = [], extra = extraArgs ) { try {
     });
 } catch ( error ) {
     const errorStatus = error.status ?? Exit_Failure;
-    ne3_console_format( "_f_f", "failure command run '", command, `' ${error.message} error status `, errorStatus );
+    ne3_console_format( "_f_f", "failure command run '", command, `'\n${error.message} error status `, errorStatus );
     exit( errorStatus );
 }}
 
@@ -70,7 +75,7 @@ export async function ne3_commands( extraCommands ) {
 
                 for ( const [name, command] of entries ) {
                     if ( typeof command?.run !== "function" ) { continue; }
-                    ne3_console_default( `\t${name.padEnd( maxLength )}: ${command?.info ?? ""}` );
+                    ne3_console_format( "_s_c", "\t", name.padEnd( maxLength ), ": ", command?.info ?? "" );
                 }
             },
         },
@@ -80,13 +85,13 @@ export async function ne3_commands( extraCommands ) {
     const command = Object.hasOwn( commands, target ) ? commands[target] : undefined;
 
     if ( !command ) {
-        ne3_console_format( "_f", "unknown command ", `'${target}'` );
+        ne3_console_format( "_f", "unknown command '", target, "'" );
         commands.usage.run( );
         exit( Exit_Failure );
     }
 
     if ( typeof command.run !== "function" ) {
-        ne3_console_format( "_f", "not runnable command ", `'${target}'` );
+        ne3_console_format( "_f", "not runnable command '", target, "'" );
         commands.usage.run( );
         exit( Exit_Failure );
     }
@@ -96,7 +101,7 @@ export async function ne3_commands( extraCommands ) {
     await command.run( extraArgs );
 
     if ( target !== "usage" ) {
-        ne3_console_format( "_s", "success command run ", `'${target}'` );
+        ne3_console_format( "_s", "success command run '", target, "'" );
     }
 
     exit( Exit_Success );
