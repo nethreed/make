@@ -24,6 +24,7 @@
         "url": "git+https://github.com/nethreed/make.git"
     },
     "keywords": [
+        "beta",
         "cli",
         "command",
         "dev",
@@ -32,6 +33,11 @@
     ],
     "scripts": {
         "usage": "node scripts.js usage",
-        "example": "node scripts.js example"
+        "example": "node scripts.js example",
+        "hello-world": "node scripts.js hello-world",
+        "error-status": "node scripts.js error-status",
+        "node-failed": "node scripts.js node-failed",
+        "node-throw": "node scripts.js node-throw",
+        "not-exist": "node scripts.js script-not-exist"
     }
 }

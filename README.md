@@ -11,32 +11,67 @@ npm install @nethreed/make
 
 ### Example
 
+- `scripts.js`: file with scripts
+
 ```mjs
-import { Ne3Make, Ne3Console } from "./source/make.mjs"
+import { stdout }               from "node:process"
+import { Make, Text, Console }  from "@nethreed/make"
 
-Ne3Make.commands({
-    // add project-specific commands here (`usage` is built in automatically)
-    "example": {
-        info: "hello, world",
+Make.commands({
+    // `usage` is built in automatically; add project-specific commands below
+    "hello-world": { run( ) { Make.exec( "node", ["-e", "console.log( 'hello, world' )"] ); }, },
+    example: {
+        info: "check Console and Text formatting helpers",
         run( ) {
-            // failure message, print to console error
-            Ne3Console.failure( "prints to stderr in red color" );
-            // success message
-            Ne3Console.success( "print to stdout in green color" );
-            // comment message
-            Ne3Console.comment( "print to stdout in grey color" );
-            // format message (is it contains `f` character prints to stderr)
-            // \ f - failure
-            // \ s - success
-            // \ c - comment
-            // \ _ - default (remaining strings printed also as default)
+            // basic styled console helpers
+            Console.failure( "printed to stderr in red" );
+            Console.success( "printed to stdout in green" );
+            Console.comment( "printed to stdout in grey" );
+            // formatted output (redirects to stderr if `f` or `w` was active during formatting):
+            // \ _ : default (also used for any extra arguments)
+            // \ c : comment (grey)
+            // \ i : inspect (magenta)
+            // \ h : heading (blue)
+            // \ k : keyword (cyan)
+            // \ s : success (green)
+            // \ w : warning (yellow, redirects to stderr)
+            // \ f : failure (red, redirects to stderr)
             const failedCode = 3;
-            Ne3Console.format( "_cf", "print to stderr as 'f' in the printed format string", "grey comment", failedCode, "this also default" );
-
-            Ne3Make.exec( "node", ["-e", "console.log( 'hello, world' )"] );
-        }
+            Console.format( "_cf", "status: ", "warning/error code ", failedCode, " (fallback default)" );
+            // use uppercase `F` / `W` to print `red` / `yellow` text to `stdout` without redirecting to `stderr`
+            Console.format( "_F", "stdout only: ", "red text on stdout" );
+            // or call Text helpers directly and override the stream (`stderr` is default for `w` and `f`)
+            const yellowText = Text.warning( "yellow text checked against stdout TTY", stdout );
+            Console.default( yellowText );
+        },
+    },
+    "error-status": {
+        info: "check executing missing system command",
+        run( ) { Make.exec( "this-command-does-not-exist" ); },
+    },
+    "node-failed": {
+        info: "check subprocess exit with custom status code",
+        run( ) { Make.exec( "node", ["-e", "process.exit( 42 )"] ); },
+    },
+    "node-throw": {
+        info: "check subprocess throw uncaught error",
+        run( ) { Make.exec( "node", ["-e", "throw new Error( 'boom' )"] ); },
     },
 });
+```
+
+- `package.json`: add scripts to package file, and invoke them with `node --run [command]`
+
+```json
+    "scripts": {
+        "usage": "node scripts.js usage",
+        "example": "node scripts.js example",
+        "hello-world": "node scripts.js hello-world",
+        "error-status": "node scripts.js error-status",
+        "node-failed": "node scripts.js node-failed",
+        "node-throw": "node scripts.js node-throw",
+        "not-exist": "node scripts.js script-not-exist"
+    }
 ```
 
 ## [CONTRIBUTING](./CONTRIBUTING.md)

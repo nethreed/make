@@ -1,6 +1,6 @@
-import { execFileSync } from "node:child_process"
-import { argv, exit }   from "node:process"
-import { styleText }    from "node:util"
+import { execFileSync }                 from "node:child_process"
+import { argv, exit, stderr, stdout }   from "node:process"
+import { styleText }                    from "node:util"
 
 const [, , target = "usage", ...extraArgs] = argv;
 // magic values
@@ -12,70 +12,113 @@ const Exit_Failure = 1;
 const Color_Comment = "grey";
 const Color_Failure = "red";
 const Color_Success = "green";
+const Color_Warning = "yellow";
+const Color_Keyword = "cyan";
+const Color_Heading = "blue";
+const Color_Inspect = "magenta";
 
 const Max_Usage_Padding_Length = 16;
 // export
-export function ne3_text_default( text ) { return String( text ); }
-export function ne3_text_comment( text ) { return styleText( [Color_Comment], String( text )); }
-export function ne3_text_failure( text ) { return styleText( [Color_Failure], String( text )); }
-export function ne3_text_success( text ) { return styleText( [Color_Success], String( text )); }
+export function text_default( text ) { return String( text ); }
+export function text_comment( text, stream = stdout ) { return styleText( [Color_Comment], String( text ), { stream }); }
+export function text_heading( text, stream = stdout ) { return styleText( [Color_Heading], String( text ), { stream }); }
+export function text_inspect( text, stream = stdout ) { return styleText( [Color_Inspect], String( text ), { stream }); }
+export function text_keyword( text, stream = stdout ) { return styleText( [Color_Keyword], String( text ), { stream }); }
+export function text_success( text, stream = stdout ) { return styleText( [Color_Success], String( text ), { stream }); }
+export function text_warning( text, stream = stderr ) { return styleText( [Color_Warning], String( text ), { stream }); }
+export function text_failure( text, stream = stderr ) { return styleText( [Color_Failure], String( text ), { stream }); }
 
-export function ne3_console_default( text ) { console.log( ne3_text_default( text )); }
-export function ne3_console_success( text ) { console.log( ne3_text_success( text )); }
-export function ne3_console_comment( text ) { console.log( ne3_text_comment( text )); }
-export function ne3_console_failure( text ) { console.error( ne3_text_failure( text )); }
+export function console_default( text ) { console.log( text_default( text )); }
+export function console_comment( text ) { console.log( text_comment( text )); }
+export function console_inspect( text ) { console.log( text_inspect( text )); }
+export function console_heading( text ) { console.log( text_heading( text )); }
+export function console_keyword( text ) { console.log( text_keyword( text )); }
+export function console_success( text ) { console.log( text_success( text )); }
+export function console_warning( text ) { console.warn( text_warning( text )); }
+export function console_failure( text ) { console.error( text_failure( text )); }
 
 const Text_Format_Map = Object.freeze({
-    c: ne3_text_comment,
-    f: ne3_text_failure,
-    s: ne3_text_success,
-    _: ne3_text_default,
+    _: text_default,
+    c: text_comment,
+    i: text_inspect,
+    h: text_heading,
+    k: text_keyword,
+    s: text_success,
+    w: text_warning,
+    f: text_failure,
+    // NOTE: does not redirect formatting to `stderr` by default
+    W: text_warning, // `console.warn`
+    F: text_failure, // `console.error`
 });
 
-export function ne3_text_format( formatString = "", ...textStrings ) {
-    let text = "";
+const OutputMode_ = Object.freeze({
+    Default: Symbol( "Default" ),
+    Warning: Symbol( "Warning" ),
+    Failure: Symbol( "Failure" ),
+});
+
+function impl_Output_Mode( formatString ) {
+    if ( formatString.includes( 'f' )) { return OutputMode_.Failure; }
+    if ( formatString.includes( 'w' )) { return OutputMode_.Warning; }
+    return OutputMode_.Default;
+}
+
+function impl_Text_Format( formatString, textStrings ) {
     const minCount = Math.min( formatString.length, textStrings.length );
+    const mode = impl_Output_Mode( formatString.slice( Zero, minCount ));
+    const stream = ( mode === OutputMode_.Default ) ? stdout : stderr;
+    let text = "";
 
     for ( let i = Zero; i < minCount; ++i ) {
-        const formatFunc = Text_Format_Map[formatString[i]] ?? ne3_text_default;
-        text += formatFunc( String( textStrings[i] ));
+        const formatFunc = Text_Format_Map[formatString[i]] ?? text_default;
+        text += formatFunc( String( textStrings[i] ), stream );
     }
 
     for ( let i = minCount; i < textStrings.length; ++i ) {
-        text += ne3_text_default( String( textStrings[i] ));
+        text += text_default( String( textStrings[i] ));
     }
 
-    return text.trimEnd( );
+    return { mode, text };
 }
 
-export function ne3_console_format( formatString, ...textStrings ) {
-    const text = ne3_text_format( formatString, ...textStrings );
-    const hasFailure = formatString.slice( Zero, textStrings.length ).includes( "f" );
-    ( hasFailure ) ? console.error( text ) : console.log( text );
+export function text_format( formatString = "", ...textStrings ) {
+    return impl_Text_Format( formatString, textStrings ).text;
 }
 
-export function ne3_exec( command, args = [], extra = extraArgs ) { try {
-    execFileSync( command, [...args, ...extra ], {
+export function console_format( formatString = "", ...textStrings ) {
+    const { mode, text } = impl_Text_Format( formatString, textStrings );
+
+    switch ( mode ) {
+    case OutputMode_.Warning: { console.warn( text ); } break;
+    case OutputMode_.Failure: { console.error( text ); } break;
+        default: {
+            console.log( text );
+        } break;
+    }
+}
+
+export function exec( command, args = [], extra = extraArgs ) { try {
+    execFileSync( command, [...args, ...extra], {
         stdio: "inherit",
     });
 } catch ( error ) {
     const errorStatus = error.status ?? Exit_Failure;
-    ne3_console_format( "_f_f", "failure command run '", command, `'\n${error.message} error status `, errorStatus );
+    console_format( "f_W_f", "failure command run ", "'", command, `'\n${error.message} error status `, errorStatus );
     exit( errorStatus );
 }}
 
-export async function ne3_commands( extraCommands ) {
+export async function commands( extraCommands ) {
     const commands = {
         usage: {
             info: "show available project commands",
             run( ) {
-                ne3_console_default( "usage: node --run [command]:" );
+                console_format( "_kcWc", "usage: ", "node --run ", "[", "command", "]" );
                 const entries = Object.entries( commands );
                 const maxLength = Math.max( Zero, ...entries.map(( [name] ) => Math.min( name.length, Max_Usage_Padding_Length )));
 
                 for ( const [name, command] of entries ) {
                     if ( typeof command?.run !== "function" ) { continue; }
-                    ne3_console_format( "_s_c", "\t", name.padEnd( maxLength ), ": ", command?.info ?? "" );
+                    console_format( "_W_c", "\t", name.padEnd( maxLength ), ": ", command?.info ?? "" );
                 }
             },
         },
@@ -85,47 +128,55 @@ export async function ne3_commands( extraCommands ) {
     const command = Object.hasOwn( commands, target ) ? commands[target] : undefined;
 
     if ( !command ) {
-        ne3_console_format( "_f", "unknown command '", target, "'" );
+        console_format( "f_i", "unknown command ", "'", target, "'" );
         commands.usage.run( );
         exit( Exit_Failure );
     }
 
     if ( typeof command.run !== "function" ) {
-        ne3_console_format( "_f", "not runnable command '", target, "'" );
+        console_format( "f_w", "not runnable command ", "'", target, "'" );
         commands.usage.run( );
         exit( Exit_Failure );
     }
 
-    if ( command.info ) { ne3_console_comment( command.info ); }
+    if ( command.info ) { console_comment( command.info ); }
 
     await command.run( extraArgs );
 
     if ( target !== "usage" ) {
-        ne3_console_format( "_s", "success command run '", target, "'" );
+        console_format( "s_W", "success command run ", "'", target, "'" );
     }
 
     exit( Exit_Success );
 }
 
-export const Ne3Text = Object.freeze({
-    comment : ne3_text_comment,
-    default : ne3_text_default,
-    failure : ne3_text_failure,
-    format  : ne3_text_format,
-    success : ne3_text_success,
+export const Text = Object.freeze({
+    format  : text_format,
+    default : text_default,
+    comment : text_comment,
+    inspect : text_inspect,
+    heading : text_heading,
+    keyword : text_keyword,
+    success : text_success,
+    warning : text_warning,
+    failure : text_failure,
 });
 
-export const Ne3Console = Object.freeze({
-    comment : ne3_console_comment,
-    default : ne3_console_default,
-    failure : ne3_console_failure,
-    format  : ne3_console_format,
-    success : ne3_console_success,
+export const Console = Object.freeze({
+    format  : console_format,
+    default : console_default,
+    comment : console_comment,
+    inspect : console_inspect,
+    heading : console_heading,
+    keyword : console_keyword,
+    success : console_success,
+    warning : console_warning,
+    failure : console_failure,
 });
 
-export const Ne3Make = Object.freeze({
-    commands        : ne3_commands,
-    exec            : ne3_exec,
+export const Make = Object.freeze({
+    commands    : commands,
+    exec        : exec,
 });
 
 // Apache License 2.0
