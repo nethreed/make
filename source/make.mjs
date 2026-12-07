@@ -1,6 +1,6 @@
 import { execFileSync }                     from "node:child_process"
 import { rmSync }                           from "node:fs"
-import { resolve }                          from "node:path"
+import { resolve, sep }                     from "node:path"
 import { argv, cwd, exit, stderr, stdout }  from "node:process"
 import { styleText }                        from "node:util"
 
@@ -100,20 +100,36 @@ export function console_format( formatString = "", ...textStrings ) {
     }
 }
 // -- helpers
-export function remove_force_recursive( targetPaths ) {
+export function remove_force_recursive( ...targetPaths ) {
+    const who = "@nethreed/make remove_force_recursive(): ";
+
+    if ( targetPaths.length === Zero ) {
+        console_format( "_f", who, "target path is required" );
+        exit( Exit_Failure );
+    }
+
+    const currWorkDir = cwd( );
+    const cwdPrefix = currWorkDir.endsWith( sep ) ? currWorkDir : `${currWorkDir}${sep}`;
+
     for ( const targetPath of targetPaths ) {
         if ( typeof targetPath !== "string" || targetPath.trim( ) === "" ) {
-            console_format( "fcic", "target path is likely invalid: ", "'", String( targetPath ), "'" );
+            console_format( "_fcic", who, "target path is likely invalid: ", "'", String( targetPath ), "'" );
             exit( Exit_Failure );
         }
 
-        const resolved = resolve( targetPath );
-        if ( resolved === cwd( ) || resolved === resolve( "/" )) {
-            console_format( "fcic", "resolved path is likely important: ", "'", resolved, "'" );
+        const resolvedPath = resolve( targetPath );
+
+        if ( resolvedPath === currWorkDir ) {
+            console_format( "_f", who, "resolved path should not be current working directory" );
             exit( Exit_Failure );
         }
 
-        rmSync( resolved, { force: true, recursive: true });
+        if ( !resolvedPath.startsWith( cwdPrefix )) {
+            console_format( "_fcic", who, "resolved path is outside working directory: ", "'", resolvedPath, "'" );
+            exit( Exit_Failure );
+        }
+
+        rmSync( resolvedPath, { force: true, recursive: true });
     }
 }
 

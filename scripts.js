@@ -41,6 +41,23 @@ Make.commands({
         info: "check subprocess throw uncaught error",
         run( ) { Make.exec( "node", ["-e", "throw new Error( 'boom' )"] ); },
     },
+    "rm_fr-void": {
+        info: "check remove with no arguments",
+        run( ) { Make.rm_fr( ); }
+    },
+    "rm_fr-empty": {
+        info: "check remove empty path",
+        run( ) { Make.rm_fr( "" ); }
+    },
+    "rm_fr-cwd": {
+        info: "check remove current working directory",
+        run( ) { Make.rm_fr( "." ); }
+    },
+    "rm_fr-outside": {
+        info: "check remove outside working directory",
+        run( ) { Make.rm_fr( ".." ); }
+    },
+
 });
 
 // Apache License 2.0

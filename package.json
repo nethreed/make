@@ -38,6 +38,10 @@
         "error-status": "node scripts.js error-status",
         "node-failed": "node scripts.js node-failed",
         "node-throw": "node scripts.js node-throw",
+        "rm_fr-void": "node scripts.js rm_fr-void",
+        "rm_fr-empty": "node scripts.js rm_fr-empty",
+        "rm_fr-cwd": "node scripts.js rm_fr-cwd",
+        "rm_fr-outside": "node scripts.js rm_fr-outside",
         "not-exist": "node scripts.js script-not-exist"
     }
 }
