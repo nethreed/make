@@ -5,7 +5,13 @@
     "author": "Oleg'Ease'Kharchuk",
     "description": "CLI Makefile Replacement Command Scripts",
     "type": "module",
-    "exports": "./source/make.mjs",
+    "types": "./source/make.d.ts",
+    "exports": {
+        ".": {
+            "types": "./source/make.d.ts",
+            "default": "./source/make.mjs"
+        }
+    },
     "files": [
         "LICENSE",
         "NOTICE",

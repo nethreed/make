@@ -22,7 +22,7 @@ npm i -D @nethreed/make
 
 - `scripts.js`: file with scripts
 
-```mjs
+```js
 import { stdout }               from "node:process"
 import { Make, Text, Console }  from "@nethreed/make"
 
@@ -43,8 +43,10 @@ Make.commands({
             // \ h : heading (blue)
             // \ k : keyword (cyan)
             // \ s : success (green)
-            // \ w : warning (yellow, redirects to stderr)
-            // \ f : failure (red, redirects to stderr)
+            // \ w : warning (yellow) redirects to stderr
+            // \ f : failure (red) redirects to stderr
+            // \ W : warning (yellow) into stdout
+            // \ F : failure (red) into stdout
             const failedCode = 3;
             Console.format( "_cf", "status: ", "warning/error code ", failedCode, " (fallback default)" );
             // use uppercase `F` / `W` to print `red` / `yellow` text to `stdout` without redirecting to `stderr`
@@ -66,6 +68,23 @@ Make.commands({
         info: "check subprocess throw uncaught error",
         run( ) { Make.exec( "node", ["-e", "throw new Error( 'boom' )"] ); },
     },
+    "rm_fr-void": {
+        info: "check remove with no arguments",
+        run( ) { Make.rm_fr( ); }
+    },
+    "rm_fr-empty": {
+        info: "check remove empty path",
+        run( ) { Make.rm_fr( "" ); }
+    },
+    "rm_fr-cwd": {
+        info: "check remove current working directory",
+        run( ) { Make.rm_fr( "." ); }
+    },
+    "rm_fr-outside": {
+        info: "check remove outside working directory",
+        run( ) { Make.rm_fr( ".." ); }
+    },
+
 });
 ```
 
@@ -79,6 +98,10 @@ Make.commands({
         "error-status": "node scripts.js error-status",
         "node-failed": "node scripts.js node-failed",
         "node-throw": "node scripts.js node-throw",
+        "rm_fr-void": "node scripts.js rm_fr-void",
+        "rm_fr-empty": "node scripts.js rm_fr-empty",
+        "rm_fr-cwd": "node scripts.js rm_fr-cwd",
+        "rm_fr-outside": "node scripts.js rm_fr-outside",
         "not-exist": "node scripts.js script-not-exist"
     }
 ```

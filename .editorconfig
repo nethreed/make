@@ -1,5 +1,5 @@
 root = true
-[*.{js,json,md,mjs}]
+[*.{js,json,md,mjs,ts}]
 charset = utf-8
 end_of_line = lf
 indent_size = 4

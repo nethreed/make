@@ -18,8 +18,10 @@ Make.commands({
             // \ h : heading (blue)
             // \ k : keyword (cyan)
             // \ s : success (green)
-            // \ w : warning (yellow, redirects to stderr)
-            // \ f : failure (red, redirects to stderr)
+            // \ w : warning (yellow) redirects to stderr
+            // \ f : failure (red) redirects to stderr
+            // \ W : warning (yellow) into stdout
+            // \ F : failure (red) into stdout
             const failedCode = 3;
             Console.format( "_cf", "status: ", "warning/error code ", failedCode, " (fallback default)" );
             // use uppercase `F` / `W` to print `red` / `yellow` text to `stdout` without redirecting to `stderr`
