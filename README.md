@@ -4,9 +4,18 @@
 ## Usage
 
 ### Install
+> as development dependency almost always preferable
+
+- to `dev` dependencies
 
 ```sh
-npm install @nethreed/make
+npm install --save-dev @nethreed/make
+```
+
+- or shorthand
+
+```sh
+npm i -D @nethreed/make
 ```
 
 ### Example

@@ -1,6 +1,8 @@
-import { execFileSync }                 from "node:child_process"
-import { argv, exit, stderr, stdout }   from "node:process"
-import { styleText }                    from "node:util"
+import { execFileSync }                     from "node:child_process"
+import { rmSync }                           from "node:fs"
+import { resolve }                          from "node:path"
+import { argv, cwd, exit, stderr, stdout }  from "node:process"
+import { styleText }                        from "node:util"
 
 const [, , target = "usage", ...extraArgs] = argv;
 // magic values
@@ -19,6 +21,7 @@ const Color_Inspect = "magenta";
 
 const Max_Usage_Padding_Length = 16;
 // export
+// -- text
 export function text_default( text ) { return String( text ); }
 export function text_comment( text, stream = stdout ) { return styleText( [Color_Comment], String( text ), { stream }); }
 export function text_heading( text, stream = stdout ) { return styleText( [Color_Heading], String( text ), { stream }); }
@@ -27,7 +30,7 @@ export function text_keyword( text, stream = stdout ) { return styleText( [Color
 export function text_success( text, stream = stdout ) { return styleText( [Color_Success], String( text ), { stream }); }
 export function text_warning( text, stream = stderr ) { return styleText( [Color_Warning], String( text ), { stream }); }
 export function text_failure( text, stream = stderr ) { return styleText( [Color_Failure], String( text ), { stream }); }
-
+// -- console
 export function console_default( text ) { console.log( text_default( text )); }
 export function console_comment( text ) { console.log( text_comment( text )); }
 export function console_inspect( text ) { console.log( text_inspect( text )); }
@@ -96,6 +99,23 @@ export function console_format( formatString = "", ...textStrings ) {
         } break;
     }
 }
+// -- helpers
+export function remove_force_recursive( targetPaths ) {
+    for ( const targetPath of targetPaths ) {
+        if ( typeof targetPath !== "string" || targetPath.trim( ) === "" ) {
+            console_format( "fcic", "target path is likely invalid: ", "'", String( targetPath ), "'" );
+            exit( Exit_Failure );
+        }
+
+        const resolved = resolve( targetPath );
+        if ( resolved === cwd( ) || resolved === resolve( "/" )) {
+            console_format( "fcic", "resolved path is likely important: ", "'", resolved, "'" );
+            exit( Exit_Failure );
+        }
+
+        rmSync( resolved, { force: true, recursive: true });
+    }
+}
 
 export function exec( command, args = [], extra = extraArgs ) { try {
     execFileSync( command, [...args, ...extra], {
@@ -103,7 +123,7 @@ export function exec( command, args = [], extra = extraArgs ) { try {
     });
 } catch ( error ) {
     const errorStatus = error.status ?? Exit_Failure;
-    console_format( "f_W_f", "failure command run ", "'", command, `'\n${error.message} error status `, errorStatus );
+    console_format( "f_w_f", "failure command run ", "'", command, `'\n${error.message} error status `, errorStatus );
     exit( errorStatus );
 }}
 
@@ -177,6 +197,7 @@ export const Console = Object.freeze({
 export const Make = Object.freeze({
     commands    : commands,
     exec        : exec,
+    rm_fr       : remove_force_recursive,
 });
 
 // Apache License 2.0
